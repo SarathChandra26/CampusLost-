@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusLost — University Lost &amp; Found Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="navbar-container"></div>
+
+    <main>
+        <section class="cl-hero">
+            <div class="container">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge badge-active mb-2">Student Affairs &amp; Campus Security Desk</span>
+                        <h1 class="display-6 mb-2">Campus Lost &amp; Found Portal</h1>
+                        <p class="text-secondary mb-3">
+                            A centralized campus platform for students to report lost belongings, log found items,
+                            discover potential matches, and submit verified ownership claims.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/report.html?type=Lost" class="btn btn-navy">Report Lost Item</a>
+                            <a href="/report.html?type=Found" class="btn btn-outline-navy">Report Found Item</a>
+                            <a href="/browse.html" class="btn btn-light border">Browse All Reports</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="cl-card p-3">
+                            <h2 class="h6 fw-bold mb-2" style="color:#17365D;">Quick Item Search</h2>
+                            <form id="home-search-form" class="d-flex gap-2">
+                                <input type="text" id="home-search-input" class="form-control" placeholder="e.g. calculator, ID card, bottle">
+                                <button type="submit" class="btn btn-navy">Search</button>
+                            </form>
+                            <div class="row text-center mt-3 pt-2 border-top g-2">
+                                <div class="col-4">
+                                    <div class="fw-bold fs-5" style="color:#D97706;" id="stat-lost">-</div>
+                                    <div class="small text-muted">Lost</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold fs-5" style="color:#1E7E34;" id="stat-found">-</div>
+                                    <div class="small text-muted">Found</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold fs-5" style="color:#17365D;" id="stat-recovered">-</div>
+                                    <div class="small text-muted">Recovered</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-4">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0" style="color:#17365D;">Recently Reported Campus Items</h2>
+                    <a href="/browse.html" class="btn btn-sm btn-outline-navy">View All Items</a>
+                </div>
+                <div id="recent-items-grid" class="row g-3">
+                    <div class="col-12 text-center py-4 text-muted">Loading recent campus reports...</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="pb-4">
+            <div class="container">
+                <div class="cl-card p-4">
+                    <h2 class="h5 fw-bold mb-3" style="color:#17365D;">How CampusLost Works</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <h3 class="h6 fw-bold">1. Report Belongings</h3>
+                            <p class="small text-muted mb-0">
+                                Sign in with your student account to log a lost or found item with campus location, date, and photograph.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="h6 fw-bold">2. Automatic Match Check</h3>
+                            <p class="small text-muted mb-0">
+                                Each new submission is checked against active opposite-type reports using category, location, keywords, and date proximity.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <h3 class="h6 fw-bold">3. Verified Ownership Claim</h3>
+                            <p class="small text-muted mb-0">
+                                Submit an ownership claim with a private identifying detail. Campus administrators verify and approve handover.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            CampusLostApp.renderNavbar("home");
+            CampusLostApp.renderFooter();
+
+            document.getElementById("home-search-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const term = document.getElementById("home-search-input").value.trim();
+                window.location.href = term ? `/browse.html?search=${encodeURIComponent(term)}` : "/browse.html";
+            });
+
+            try {
+                const items = await CampusLostApp.apiFetch("/api/items", { skipAuthRedirect: true });
+                document.getElementById("stat-lost").textContent = items.filter(i => i.itemType === "Lost").length;
+                document.getElementById("stat-found").textContent = items.filter(i => i.itemType === "Found").length;
+                document.getElementById("stat-recovered").textContent = items.filter(i => i.status === "Recovered").length;
+
+                const grid = document.getElementById("recent-items-grid");
+                const recent = items.slice(0, 6);
+
+                if (recent.length === 0) {
+                    grid.innerHTML = `<div class="col-12"><div class="cl-card p-4 text-center text-muted">No items reported yet.</div></div>`;
+                    return;
+                }
+
+                grid.innerHTML = recent.map(item => `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="cl-item-card">
+                            <img src="${CampusLostApp.escapeHtml(CampusLostApp.getImageUrl(item.imagePath))}"
+                                 alt="${CampusLostApp.escapeHtml(item.itemName)}"
+                                 class="cl-item-img"
+                                 onerror="this.src='/images/placeholder.svg'">
+                            <div class="cl-item-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    ${CampusLostApp.getTypeBadge(item.itemType)}
+                                    ${CampusLostApp.getStatusBadge(item.status)}
+                                </div>
+                                <h3 class="cl-item-title">${CampusLostApp.escapeHtml(item.itemName)}</h3>
+                                <p class="cl-item-desc">${CampusLostApp.escapeHtml(item.description)}</p>
+                                <div class="cl-item-meta mt-auto pt-2 border-top d-flex justify-content-between">
+                                    <span>${CampusLostApp.escapeHtml(item.locationName)}</span>
+                                    <span>${CampusLostApp.formatDate(item.incidentDate)}</span>
+                                </div>
+                                <a href="/browse.html?itemId=${item.id}" class="btn btn-sm btn-outline-navy mt-2">View &amp; Claim</a>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            } catch (err) {
+                document.getElementById("recent-items-grid").innerHTML =
+                    `<div class="col-12"><div class="alert alert-danger">${CampusLostApp.escapeHtml(err.message)}</div></div>`;
+            }
+        });
+    </script>
+</body>
+</html>

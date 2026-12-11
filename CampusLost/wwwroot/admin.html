@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal — CampusLost</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="navbar-container"></div>
+
+    <header class="cl-page-header">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 mb-1">CampusLost Administration Portal</h1>
+                <p class="text-muted small mb-0">Verify ownership claims, mark recovered belongings, and moderate campus reports.</p>
+            </div>
+            <a href="/browse.html" class="btn btn-outline-navy btn-sm">Public Browse View</a>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="admin-alert" class="alert d-none"></div>
+
+            <!-- Overview Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card">
+                        <div class="cl-stat-value" id="adm-total-items">-</div>
+                        <div class="cl-stat-label">Total Reports</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card stat-lost">
+                        <div class="cl-stat-value" id="adm-active-lost">-</div>
+                        <div class="cl-stat-label">Active Lost</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card stat-found">
+                        <div class="cl-stat-value" id="adm-active-found">-</div>
+                        <div class="cl-stat-label">Active Found</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card stat-claims">
+                        <div class="cl-stat-value" id="adm-pending-claims">-</div>
+                        <div class="cl-stat-label">Pending Claims</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card stat-found">
+                        <div class="cl-stat-value" id="adm-recovered">-</div>
+                        <div class="cl-stat-label">Recovered</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2">
+                    <div class="cl-stat-card">
+                        <div class="cl-stat-value" id="adm-users">-</div>
+                        <div class="cl-stat-label">Users</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Claims Management Section -->
+            <div class="cl-card p-3 mb-4">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <h2 class="h5 fw-bold mb-0" style="color:#17365D;">Ownership Claims Review</h2>
+                    <select id="claim-status-filter" class="form-select form-select-sm" style="width:auto;">
+                        <option value="">All Claims</option>
+                        <option value="Pending" selected>Pending Only</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Claimant</th>
+                                <th>Ownership Explanation</th>
+                                <th>Private Verification Detail</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-claims-body">
+                            <tr><td colspan="6" class="text-center text-muted py-3">Loading claims...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reported Items Moderation Section -->
+            <div class="cl-card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 fw-bold mb-0" style="color:#17365D;">All Reported Campus Items</h2>
+                    <span class="small text-muted" id="admin-items-count"></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Reporter</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-items-body">
+                            <tr><td colspan="6" class="text-center text-muted py-3">Loading items...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Review Claim Modal -->
+    <div class="modal fade" id="reviewClaimModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" style="color:#17365D;">Review Ownership Claim</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="review-claim-form">
+                    <div class="modal-body">
+                        <input type="hidden" id="review-claim-id">
+                        <input type="hidden" id="review-decision">
+                        <p class="small mb-2" id="review-summary"></p>
+                        <div class="mb-3">
+                            <label for="review-remark" class="form-label small fw-semibold">Admin Remark</label>
+                            <textarea id="review-remark" class="form-control" rows="3" maxlength="500"
+                                      placeholder="e.g. Verified serial number at Student Affairs Desk. Collect between 10 AM - 4 PM."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="btn-confirm-review" class="btn btn-sm">Confirm Decision</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        let reviewModal;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            if (!CampusLostApp.requireAuth("Admin")) return;
+
+            CampusLostApp.renderNavbar("admin");
+            CampusLostApp.renderFooter();
+            reviewModal = new bootstrap.Modal(document.getElementById("reviewClaimModal"));
+
+            document.getElementById("claim-status-filter").addEventListener("change", loadAdminClaims);
+            document.getElementById("review-claim-form").addEventListener("submit", submitClaimReview);
+
+            await refreshAll();
+        });
+
+        async function refreshAll() {
+            await Promise.all([loadOverview(), loadAdminClaims(), loadAdminItems()]);
+        }
+
+        async function loadOverview() {
+            try {
+                const data = await CampusLostApp.apiFetch("/api/admin/overview");
+                document.getElementById("adm-total-items").textContent = data.totalItems;
+                document.getElementById("adm-active-lost").textContent = data.activeLost;
+                document.getElementById("adm-active-found").textContent = data.activeFound;
+                document.getElementById("adm-pending-claims").textContent = data.pendingClaims;
+                document.getElementById("adm-recovered").textContent = data.recoveredItems;
+                document.getElementById("adm-users").textContent = data.totalUsers;
+            } catch (err) {
+                showAdminAlert("danger", err.message);
+            }
+        }
+
+        async function loadAdminClaims() {
+            const tbody = document.getElementById("admin-claims-body");
+            const status = document.getElementById("claim-status-filter").value;
+            const query = status ? `?status=${encodeURIComponent(status)}` : "";
+
+            try {
+                const claims = await CampusLostApp.apiFetch(`/api/admin/claims${query}`);
+                if (claims.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No claims match the selected filter.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = claims.map(c => `
+                    <tr>
+                        <td>
+                            <div class="fw-semibold" style="color:#17365D;">${CampusLostApp.escapeHtml(c.itemName)}</div>
+                            <div class="small text-muted">${CampusLostApp.escapeHtml(c.itemType)} &bull; ${CampusLostApp.escapeHtml(c.itemStatus)}</div>
+                        </td>
+                        <td class="small">
+                            <div class="fw-semibold">${CampusLostApp.escapeHtml(c.claimantName)}</div>
+                            <div class="text-muted">${CampusLostApp.escapeHtml(c.claimantEmail)}</div>
+                            ${c.claimantStudentId ? `<div class="text-muted">ID: ${CampusLostApp.escapeHtml(c.claimantStudentId)}</div>` : ""}
+                        </td>
+                        <td class="small">${CampusLostApp.escapeHtml(c.ownershipDescription)}</td>
+                        <td class="small">
+                            <span class="bg-light border rounded px-2 py-1 d-inline-block">${CampusLostApp.escapeHtml(c.privateVerificationDetail)}</span>
+                        </td>
+                        <td>
+                            ${CampusLostApp.getStatusBadge(c.status)}
+                            ${c.adminRemark ? `<div class="small text-muted mt-1">${CampusLostApp.escapeHtml(c.adminRemark)}</div>` : ""}
+                        </td>
+                        <td>
+                            ${c.status === "Pending" ? `
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-success" onclick="openReviewModal(${c.id}, 'Approved', '${CampusLostApp.escapeHtml(c.itemName)}', '${CampusLostApp.escapeHtml(c.claimantName)}')">Approve</button>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="openReviewModal(${c.id}, 'Rejected', '${CampusLostApp.escapeHtml(c.itemName)}', '${CampusLostApp.escapeHtml(c.claimantName)}')">Reject</button>
+                                </div>
+                            ` : `<span class="small text-muted">Reviewed</span>`}
+                        </td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-danger small">${CampusLostApp.escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        async function loadAdminItems() {
+            const tbody = document.getElementById("admin-items-body");
+            try {
+                const items = await CampusLostApp.apiFetch("/api/admin/items");
+                document.getElementById("admin-items-count").textContent = `${items.length} report(s)`;
+
+                if (items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No items reported.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map(item => `
+                    <tr>
+                        <td>
+                            <div class="fw-semibold" style="color:#17365D;">${CampusLostApp.escapeHtml(item.itemName)}</div>
+                            <div class="small text-muted">${CampusLostApp.escapeHtml(item.categoryName)} &bull; ${CampusLostApp.formatDate(item.incidentDate)}</div>
+                        </td>
+                        <td>${CampusLostApp.getTypeBadge(item.itemType)}</td>
+                        <td class="small">${CampusLostApp.escapeHtml(item.locationName)}</td>
+                        <td class="small">
+                            <div>${CampusLostApp.escapeHtml(item.reporterName)}</div>
+                            <div class="text-muted">${CampusLostApp.escapeHtml(item.reporterEmail)}</div>
+                        </td>
+                        <td>
+                            ${CampusLostApp.getStatusBadge(item.status)}
+                            <div class="small text-muted">${item.claimsCount} claim(s)</div>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                ${item.status !== "Recovered" ? `<button type="button" class="btn btn-sm btn-outline-success" onclick="markRecovered(${item.id})">Mark Recovered</button>` : ""}
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItem(${item.id})">Remove</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-danger small">${CampusLostApp.escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        function openReviewModal(claimId, decision, itemName, claimantName) {
+            document.getElementById("review-claim-id").value = claimId;
+            document.getElementById("review-decision").value = decision;
+            document.getElementById("review-remark").value = "";
+            document.getElementById("review-summary").textContent =
+                `You are about to ${decision.toUpperCase()} ${claimantName}'s ownership claim for "${itemName}".`;
+
+            const confirmBtn = document.getElementById("btn-confirm-review");
+            confirmBtn.className = decision === "Approved" ? "btn btn-sm btn-success" : "btn btn-sm btn-danger";
+            confirmBtn.textContent = decision === "Approved" ? "Approve Claim" : "Reject Claim";
+
+            reviewModal.show();
+        }
+
+        async function submitClaimReview(e) {
+            e.preventDefault();
+            const claimId = document.getElementById("review-claim-id").value;
+            const decision = document.getElementById("review-decision").value;
+            const adminRemark = document.getElementById("review-remark").value.trim();
+
+            try {
+                const res = await CampusLostApp.apiFetch(`/api/admin/claims/${claimId}/review`, {
+                    method: "PUT",
+                    body: JSON.stringify({ decision, adminRemark })
+                });
+                reviewModal.hide();
+                showAdminAlert("success", res.message);
+                await refreshAll();
+            } catch (err) {
+                showAdminAlert("danger", err.message);
+            }
+        }
+
+        async function markRecovered(itemId) {
+            try {
+                const res = await CampusLostApp.apiFetch(`/api/admin/items/${itemId}/recover`, { method: "PUT" });
+                showAdminAlert("success", res.message);
+                await refreshAll();
+            } catch (err) {
+                showAdminAlert("danger", err.message);
+            }
+        }
+
+        async function removeItem(itemId) {
+            if (!confirm("Remove this report permanently? This deletes associated claims as well.")) return;
+            try {
+                const res = await CampusLostApp.apiFetch(`/api/admin/items/${itemId}`, { method: "DELETE" });
+                showAdminAlert("success", res.message);
+                await refreshAll();
+            } catch (err) {
+                showAdminAlert("danger", err.message);
+            }
+        }
+
+        function showAdminAlert(type, msg) {
+            const box = document.getElementById("admin-alert");
+            box.className = `alert alert-${type}`;
+            box.textContent = msg;
+            box.classList.remove("d-none");
+        }
+    </script>
+</body>
+</html>

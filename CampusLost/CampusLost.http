@@ -1,0 +1,6 @@
+@CampusLost_HostAddress = http://localhost:5082
+
+GET {{CampusLost_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

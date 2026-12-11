@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard — CampusLost</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+    <div id="navbar-container"></div>
+
+    <header class="cl-page-header">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div>
+                <h1 class="h3 mb-1">Student Dashboard</h1>
+                <p class="text-muted small mb-0" id="welcome-subtitle">Overview of campus reports, your submissions, claims, and notifications.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/report.html?type=Lost" class="btn btn-navy btn-sm">Report Lost</a>
+                <a href="/report.html?type=Found" class="btn btn-outline-navy btn-sm">Report Found</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="dashboard-alert" class="alert d-none"></div>
+
+            <!-- Summary Bootstrap Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="cl-stat-card stat-lost">
+                        <div class="cl-stat-value" id="card-total-lost">-</div>
+                        <div class="cl-stat-label">Total Lost Items</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cl-stat-card stat-found">
+                        <div class="cl-stat-value" id="card-total-found">-</div>
+                        <div class="cl-stat-label">Total Found Items</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cl-stat-card">
+                        <div class="cl-stat-value" id="card-my-reports">-</div>
+                        <div class="cl-stat-label">My Active Reports</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="cl-stat-card stat-claims">
+                        <div class="cl-stat-value" id="card-my-claims">-</div>
+                        <div class="cl-stat-label">My Submitted Claims</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Column: My Reports & My Claims -->
+                <div class="col-lg-8">
+                    <div class="cl-card p-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0" style="color:#17365D;">My Reported Items</h2>
+                            <a href="/report.html" class="btn btn-sm btn-outline-navy">New Report</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Type</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-reports-body">
+                                    <tr><td colspan="5" class="text-center text-muted py-3">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="cl-card p-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="h5 fw-bold mb-0" style="color:#17365D;">My Submitted Claims</h2>
+                            <a href="/browse.html" class="btn btn-sm btn-outline-navy">Browse Items</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Submitted</th>
+                                        <th>Claim Status</th>
+                                        <th>Admin Remark</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my-claims-body">
+                                    <tr><td colspan="4" class="text-center text-muted py-3">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Notifications & Recent Reports -->
+                <div class="col-lg-4">
+                    <div class="cl-card p-3 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h2 class="h6 fw-bold mb-0" style="color:#17365D;">
+                                Notifications <span id="notif-unread-count" class="badge bg-warning text-dark ms-1">0</span>
+                            </h2>
+                            <button id="btn-read-all" class="btn btn-link btn-sm p-0 text-decoration-none" type="button">Mark all read</button>
+                        </div>
+                        <div id="notifications-list" class="d-flex flex-column gap-2 mt-2">
+                            <div class="small text-muted">Loading notifications...</div>
+                        </div>
+                    </div>
+
+                    <div class="cl-card p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h2 class="h6 fw-bold mb-0" style="color:#17365D;">Recently Reported Items</h2>
+                            <a href="/browse.html" class="small text-decoration-none">See all</a>
+                        </div>
+                        <div id="recent-items-list" class="list-group list-group-flush"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Matches Modal -->
+    <div class="modal fade" id="matchesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" style="color:#17365D;" id="matches-modal-title">Potential Matches</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="matches-modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="footer-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        let matchesModal;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const auth = CampusLostApp.requireAuth();
+            if (!auth) return;
+
+            CampusLostApp.renderNavbar("dashboard");
+            CampusLostApp.renderFooter();
+            matchesModal = new bootstrap.Modal(document.getElementById("matchesModal"));
+
+            document.getElementById("welcome-subtitle").textContent =
+                `Welcome, ${auth.fullName}${auth.studentIdNumber ? ` (${auth.studentIdNumber})` : ""}. Track your reports, claims, and match alerts.`;
+
+            document.getElementById("btn-read-all").addEventListener("click", markAllNotificationsRead);
+
+            await Promise.all([
+                loadDashboard(),
+                loadMyClaims(),
+                loadNotifications()
+            ]);
+        });
+
+        async function loadDashboard() {
+            try {
+                const data = await CampusLostApp.apiFetch("/api/items/dashboard");
+                document.getElementById("card-total-lost").textContent = data.totalLostItems;
+                document.getElementById("card-total-found").textContent = data.totalFoundItems;
+                document.getElementById("card-my-reports").textContent = data.myActiveReportsCount;
+                document.getElementById("card-my-claims").textContent = data.mySubmittedClaimsCount;
+
+                const reportsBody = document.getElementById("my-reports-body");
+                if (data.myReports.length === 0) {
+                    reportsBody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-3">You have not submitted any reports yet.</td></tr>`;
+                } else {
+                    reportsBody.innerHTML = data.myReports.map(r => `
+                        <tr>
+                            <td>
+                                <div class="fw-semibold" style="color:#17365D;">${CampusLostApp.escapeHtml(r.itemName)}</div>
+                                <div class="small text-muted">${CampusLostApp.formatDate(r.incidentDate)}</div>
+                            </td>
+                            <td>${CampusLostApp.getTypeBadge(r.itemType)}</td>
+                            <td class="small">${CampusLostApp.escapeHtml(r.locationName)}</td>
+                            <td>${CampusLostApp.getStatusBadge(r.status)}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-navy" onclick="viewMatches(${r.id}, '${CampusLostApp.escapeHtml(r.itemName)}')">Matches</button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteReport(${r.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join("");
+                }
+
+                const recentList = document.getElementById("recent-items-list");
+                if (data.recentItems.length === 0) {
+                    recentList.innerHTML = `<div class="small text-muted py-2">No items reported yet.</div>`;
+                } else {
+                    recentList.innerHTML = data.recentItems.map(item => `
+                        <a href="/browse.html?itemId=${item.id}" class="list-group-item list-group-item-action px-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold small" style="color:#17365D;">${CampusLostApp.escapeHtml(item.itemName)}</span>
+                                ${CampusLostApp.getTypeBadge(item.itemType)}
+                            </div>
+                            <div class="small text-muted">${CampusLostApp.escapeHtml(item.locationName)} &bull; ${CampusLostApp.formatDate(item.incidentDate)}</div>
+                        </a>
+                    `).join("");
+                }
+            } catch (err) {
+                showDashboardAlert("danger", err.message);
+            }
+        }
+
+        async function loadMyClaims() {
+            const claimsBody = document.getElementById("my-claims-body");
+            try {
+                const claims = await CampusLostApp.apiFetch("/api/claims/my");
+                if (claims.length === 0) {
+                    claimsBody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-3">No claims submitted yet.</td></tr>`;
+                    return;
+                }
+
+                claimsBody.innerHTML = claims.map(c => `
+                    <tr>
+                        <td>
+                            <div class="fw-semibold" style="color:#17365D;">${CampusLostApp.escapeHtml(c.itemName)}</div>
+                            <div class="small text-muted">${CampusLostApp.escapeHtml(c.itemType)} &bull; ${CampusLostApp.escapeHtml(c.locationName)}</div>
+                        </td>
+                        <td class="small">${CampusLostApp.formatDate(c.createdAt)}</td>
+                        <td>${CampusLostApp.getStatusBadge(c.status)}</td>
+                        <td class="small text-muted">${c.adminRemark ? CampusLostApp.escapeHtml(c.adminRemark) : "Awaiting admin review"}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                claimsBody.innerHTML = `<tr><td colspan="4" class="text-danger small">${CampusLostApp.escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        async function loadNotifications() {
+            const list = document.getElementById("notifications-list");
+            const badge = document.getElementById("notif-unread-count");
+
+            try {
+                const data = await CampusLostApp.apiFetch("/api/notifications");
+                badge.textContent = data.unreadCount;
+
+                if (data.notifications.length === 0) {
+                    list.innerHTML = `<div class="small text-muted py-2">No notifications yet.</div>`;
+                    return;
+                }
+
+                list.innerHTML = data.notifications.map(n => `
+                    <div class="border rounded p-2 ${n.isRead ? "bg-light" : "bg-white border-primary"}">
+                        <div class="small ${n.isRead ? "text-muted" : "fw-semibold"}">${CampusLostApp.escapeHtml(n.message)}</div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <span class="text-muted" style="font-size:0.75rem;">${CampusLostApp.formatDate(n.createdAt)}</span>
+                            ${!n.isRead ? `<button type="button" class="btn btn-link btn-sm p-0" style="font-size:0.75rem;" onclick="markNotificationRead(${n.id})">Mark read</button>` : ""}
+                        </div>
+                    </div>
+                `).join("");
+            } catch (err) {
+                list.innerHTML = `<div class="small text-danger">${CampusLostApp.escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        async function markNotificationRead(id) {
+            await CampusLostApp.apiFetch(`/api/notifications/${id}/read`, { method: "PUT" });
+            await loadNotifications();
+            CampusLostApp.refreshUnreadBadge();
+        }
+
+        async function markAllNotificationsRead() {
+            await CampusLostApp.apiFetch("/api/notifications/read-all", { method: "PUT" });
+            await loadNotifications();
+            CampusLostApp.refreshUnreadBadge();
+        }
+
+        async function viewMatches(itemId, itemName) {
+            document.getElementById("matches-modal-title").textContent = `Potential Matches for "${itemName}"`;
+            const body = document.getElementById("matches-modal-body");
+            body.innerHTML = `<div class="text-center py-3 text-muted">Checking active opposite-type reports...</div>`;
+            matchesModal.show();
+
+            try {
+                const matches = await CampusLostApp.apiFetch(`/api/items/${itemId}/matches`);
+                if (matches.length === 0) {
+                    body.innerHTML = `<div class="alert alert-secondary mb-0">No active opposite-type reports matched 35% or higher right now.</div>`;
+                    return;
+                }
+
+                body.innerHTML = matches.map(m => `
+                    <div class="border rounded p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <strong style="color:#17365D;">${CampusLostApp.escapeHtml(m.itemName)}</strong>
+                            <span class="badge bg-success">${m.matchPercentage}% Match</span>
+                        </div>
+                        <p class="small text-muted mb-1">${CampusLostApp.escapeHtml(m.description)}</p>
+                        <div class="small text-muted mb-2">${CampusLostApp.escapeHtml(m.locationName)} &bull; ${CampusLostApp.formatDate(m.incidentDate)}</div>
+                        <div class="small mb-2"><strong>Matched Rules:</strong> ${m.matchReasons.map(r => CampusLostApp.escapeHtml(r)).join(", ")}</div>
+                        <a href="/browse.html?itemId=${m.itemId}" class="btn btn-sm btn-outline-navy">Inspect / Submit Claim</a>
+                    </div>
+                `).join("");
+            } catch (err) {
+                body.innerHTML = `<div class="alert alert-danger mb-0">${CampusLostApp.escapeHtml(err.message)}</div>`;
+            }
+        }
+
+        async function deleteReport(itemId) {
+            if (!confirm("Are you sure you want to delete this item report?")) return;
+            try {
+                await CampusLostApp.apiFetch(`/api/items/${itemId}`, { method: "DELETE" });
+                showDashboardAlert("success", "Item report deleted.");
+                await loadDashboard();
+            } catch (err) {
+                showDashboardAlert("danger", err.message);
+            }
+        }
+
+        function showDashboardAlert(type, msg) {
+            const box = document.getElementById("dashboard-alert");
+            box.className = `alert alert-${type}`;
+            box.textContent = msg;
+            box.classList.remove("d-none");
+        }
+    </script>
+</body>
+</html>

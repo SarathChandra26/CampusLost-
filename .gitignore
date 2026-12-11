@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+CampusLost/wwwroot/images/uploads/*
+!CampusLost/wwwroot/images/uploads/.gitkeep
+appsettings.*.local.json

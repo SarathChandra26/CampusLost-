@@ -1,0 +1,251 @@
+:root {
+    --cl-navy: #17365D;
+    --cl-navy-hover: #102847;
+    --cl-bg: #F4F6F8;
+    --cl-muted-blue: #EAF1F8;
+    --cl-surface: #FFFFFF;
+    --cl-text: #263238;
+    --cl-text-muted: #546E7A;
+    --cl-border: #D9E2EC;
+    --cl-success: #1E7E34;
+    --cl-warning: #D97706;
+    --cl-danger: #C62828;
+}
+
+body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background-color: var(--cl-bg);
+    color: var(--cl-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+/* Top Navigation Bar */
+.cl-navbar {
+    background-color: var(--cl-navy);
+    border-bottom: 3px solid #0F2644;
+}
+
+.cl-navbar .navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    color: #FFFFFF;
+}
+
+.cl-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    padding: 0.5rem 0.85rem;
+    border-radius: 4px;
+}
+
+.cl-navbar .nav-link:hover,
+.cl-navbar .nav-link.active {
+    color: #FFFFFF;
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* University Portal Header Banner */
+.cl-hero {
+    background-color: var(--cl-muted-blue);
+    border-bottom: 1px solid var(--cl-border);
+    padding: 2.25rem 0;
+}
+
+.cl-page-header {
+    background-color: var(--cl-surface);
+    border-bottom: 1px solid var(--cl-border);
+    padding: 1.5rem 0;
+    margin-bottom: 1.5rem;
+}
+
+.cl-page-header h1,
+.cl-hero h1 {
+    color: var(--cl-navy);
+    font-weight: 700;
+}
+
+/* Cards & Panels */
+.cl-card {
+    background-color: var(--cl-surface);
+    border: 1px solid var(--cl-border);
+    border-radius: 6px;
+}
+
+.cl-stat-card {
+    background-color: var(--cl-surface);
+    border: 1px solid var(--cl-border);
+    border-left: 4px solid var(--cl-navy);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+}
+
+.cl-stat-card.stat-lost {
+    border-left-color: var(--cl-warning);
+}
+
+.cl-stat-card.stat-found {
+    border-left-color: var(--cl-success);
+}
+
+.cl-stat-card.stat-claims {
+    border-left-color: var(--cl-navy);
+}
+
+.cl-stat-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--cl-navy);
+    line-height: 1.2;
+}
+
+.cl-stat-label {
+    font-size: 0.85rem;
+    color: var(--cl-text-muted);
+    font-weight: 500;
+}
+
+/* Item Cards */
+.cl-item-card {
+    background-color: var(--cl-surface);
+    border: 1px solid var(--cl-border);
+    border-radius: 6px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.cl-item-img {
+    width: 100%;
+    height: 185px;
+    object-fit: cover;
+    background-color: var(--cl-muted-blue);
+    border-bottom: 1px solid var(--cl-border);
+}
+
+.cl-item-body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+}
+
+.cl-item-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--cl-navy);
+    margin-bottom: 0.35rem;
+}
+
+.cl-item-desc {
+    font-size: 0.875rem;
+    color: var(--cl-text-muted);
+    margin-bottom: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cl-item-meta {
+    font-size: 0.82rem;
+    color: var(--cl-text-muted);
+}
+
+/* Badges */
+.badge-lost {
+    background-color: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+}
+
+.badge-found {
+    background-color: #DCFCE7;
+    color: #166534;
+    border: 1px solid #22C55E;
+}
+
+.badge-active {
+    background-color: var(--cl-muted-blue);
+    color: var(--cl-navy);
+    border: 1px solid #B0C4DE;
+}
+
+.badge-claimed,
+.badge-pending {
+    background-color: #FFF7ED;
+    color: #9A3412;
+    border: 1px solid #FB923C;
+}
+
+.badge-recovered,
+.badge-approved {
+    background-color: #E8F5E9;
+    color: #1E7E34;
+    border: 1px solid #66BB6A;
+}
+
+.badge-rejected {
+    background-color: #FFEBEE;
+    color: #C62828;
+    border: 1px solid #EF5350;
+}
+
+/* Buttons */
+.btn-navy {
+    background-color: var(--cl-navy);
+    border-color: var(--cl-navy);
+    color: #FFFFFF;
+}
+
+.btn-navy:hover,
+.btn-navy:focus {
+    background-color: var(--cl-navy-hover);
+    border-color: var(--cl-navy-hover);
+    color: #FFFFFF;
+}
+
+.btn-outline-navy {
+    border-color: var(--cl-navy);
+    color: var(--cl-navy);
+}
+
+.btn-outline-navy:hover {
+    background-color: var(--cl-navy);
+    color: #FFFFFF;
+}
+
+/* Match Card Highlight */
+.cl-match-box {
+    background-color: var(--cl-muted-blue);
+    border: 1px solid #B0C4DE;
+    border-radius: 6px;
+    padding: 1rem;
+}
+
+/* Footer */
+.cl-footer {
+    background-color: var(--cl-surface);
+    border-top: 1px solid var(--cl-border);
+    color: var(--cl-text-muted);
+    font-size: 0.85rem;
+    padding: 1.25rem 0;
+    margin-top: 2.5rem;
+}
+
+.table th {
+    background-color: var(--cl-muted-blue);
+    color: var(--cl-navy);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}

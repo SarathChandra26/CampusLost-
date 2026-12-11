@@ -115,11 +115,9 @@ if (!EF.IsDesignTime)
     await DbSeeder.SeedAsync(app.Services);
 }
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Expose Swagger UI so portfolio reviewers can inspect endpoints live as well as locally
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();

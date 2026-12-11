@@ -122,6 +122,21 @@ dotnet run
 
 ---
 
+## Free Cloud Deployment from GitHub (MonsterASP.NET)
+
+**CampusLost** requires **.NET 8** and **Microsoft SQL Server** (GitHub Pages only hosts static HTML/JS/CSS and cannot run ASP.NET Core or SQL Server). A free host that supports both without a credit card is **[MonsterASP.NET](https://www.monsterasp.net/)** (Free plan: .NET 8 + 1 MS SQL Server database + GitHub Deploy):
+
+1. Create a free account at **monsterasp.net** and create a **Website (.NET 8)** and a **SQL Server Database** in the control panel.
+2. Under Website **Environment Variables**, set:
+   - `ConnectionStrings__DefaultConnection` = *(your MonsterASP SQL Server connection string)*
+   - `Jwt__Key` = *(a random string of 32+ characters)*
+   - `SeedData__AdminPassword` = *(your chosen admin password)*
+   - `SeedData__StudentPassword` = *(your chosen demo student password)*
+3. Under **Git / GitHub Deploy**, authorize GitHub, select **`SarathChandra26/CampusLost-`**, branch **`main`**, and click **Pull and Publish**.
+4. Open your assigned `*.runasp.net` / `*.tryasp.net` URL — `DbSeeder.SeedAsync()` automatically runs EF Core migrations and seeds roles, categories, locations, and sample items on startup.
+
+---
+
 ## Key Features
 
 - **Role-Based Authentication:** Student registration, Student & Admin login using ASP.NET Core Identity password hashing and JWT tokens.

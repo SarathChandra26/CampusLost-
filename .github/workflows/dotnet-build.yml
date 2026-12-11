@@ -20,7 +20,7 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore dependencies
-        run: dotnet restore CampusLost/CampusLost.csproj
+        run: dotnet restore CampusLost.sln
 
       - name: Build project
-        run: dotnet build CampusLost/CampusLost.csproj --no-restore --configuration Release
+        run: dotnet build CampusLost.sln --no-restore --configuration Release
